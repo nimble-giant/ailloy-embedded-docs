@@ -62,8 +62,11 @@ var summaries = map[string]string{
 	"plugin":             "Generate plugins from molds (Claude Code)",
 	"ingots":             "Reusable template components",
 	"agents-md":          "Tool-agnostic agent instructions in molds",
+	"agent-targets":      "Cast one mold to every agent harness with targets: output entries",
 	"cast-claude-plugin": "Cast a mold as a Claude Code plugin",
 	"helm-users":         "Concept map for Helm users coming to Ailloy",
+	"cache":              "Clear ailloy's on-disk cache (mold artifacts and foundry indexes)",
+	"serve":              "Serve casts over HTTP so clients don't need the ailloy CLI",
 }
 
 // CommandTopic maps a cobra command name to the topic slug rendered when
@@ -80,6 +83,8 @@ var CommandTopic = map[string]string{
 	"assay":   "assay",
 	"plugin":  "plugin",
 	"ingot":   "ingots",
+	"cache":   "cache",
+	"serve":   "serve",
 }
 
 // FS exposes the embedded filesystem for advanced consumers (e.g. tests).

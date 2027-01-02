@@ -19,6 +19,7 @@ kind: mold
 name: my-team-mold
 version: 1.0.0
 description: "My team's AI workflow blanks"
+license: Apache-2.0       # optional; SPDX identifier
 author:
   name: My Team
   url: https://github.com/my-org
@@ -277,10 +278,10 @@ mold.
 | `↑` / `↓` | move cursor through results |
 | `tab` | commit top match into the type-aware editor |
 | `enter` | commit highlighted match (filter) / save value (editor) |
-| `d` | clear the override on the highlighted key |
-| `R` | reset every override in this session |
-| `s` | open the save-target prompt |
-| `esc` | cancel editor, or close picker (prompts to save when there are unsaved overrides) |
+| `d` | clear the override on the highlighted key (when filter blurred) |
+| `R` | reset every override in this session (when filter blurred) |
+| `ctrl+s` | open the save-target prompt (works regardless of filter focus) |
+| `esc` | cancel editor; close picker; or open the save prompt when there are unsaved overrides. From the save prompt, `esc` discards & closes. |
 
 Each row shows a badge: `●` set in this session, `○` value comes from
 `flux.yaml` defaults, blank for unset/required. The editor shape is
@@ -295,6 +296,12 @@ The save prompt routes the overrides three ways:
 - `[o]` this cast only — keeps the values in TUI memory and threads them as
   `--set` overrides into the next cast of that mold (cleared on success,
   retained on failure for retry).
+
+Project- and global-saved files are **auto-loaded by every cast of that
+mold** (CLI or TUI). They layer between the mold's built-in defaults and any
+user-supplied `-f` files, with project winning over global on conflict. So
+saving `target: opencode` to project once is enough — subsequent
+`ailloy cast <ref>` invocations pick it up without `-f`.
 
 The `<slug>` is derived from the full mold ref (e.g., `github.com/nimble-giant/agents` → `github.com_nimble-giant_agents`) so molds with the same final segment under different foundries — including nested foundries that re-export shared molds — don't clobber each other on disk.
 
@@ -624,8 +631,9 @@ Resolved molds are cached at `~/.ailloy/cache/` to avoid re-cloning on every inv
             └── v0.1.9/       # Another version
 ```
 
-- The `git/` directory is a bare clone used by all versions of that mold.
-- Version directories contain extracted file snapshots from `git archive`.
+- The `git/` directory is a bare clone used by all versions of that mold. It is a blobless partial clone (`--filter=blob:none`): every commit and tree, but file contents only for the molds you actually cast, fetched on demand. Casting one mold from a foundry of thousands downloads that mold's files, not the whole repo's. Caches made by older ailloy versions stay full clones and keep working.
+- Version directories contain extracted file snapshots from `git archive`. With a `//subpath`, only that subpath is extracted; casting another subpath at the same version adds it to the same snapshot.
+- `--offline` skips ailloy's own fetches, but a mold or version never cast before has no files in the partial clone yet, so git still has to download them (and fails without a network).
 - Deleting the cache triggers a re-clone on next use — it's safe to remove.
 
 ### Cache Hit
